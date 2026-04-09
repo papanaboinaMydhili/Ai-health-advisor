@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Health Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <h2>AI Health Assistant</h2>
+        <div id="chat-box"></div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Ask about your health...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("user-input");
+    let message = input.value.trim();
+    if (!message) return;
+
+    // append user message to chat box
+    let chatBox = document.getElementById("chat-box");
+    chatBox.innerHTML += "<p><b>You:</b> " + message + "</p>";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Backend returned:", data); // debug
+        chatBox.innerHTML += "<p><b>AI:</b> " + data.response + "</p>";
+        chatBox.scrollTop = chatBox.scrollHeight; // auto scroll
+        input.value = "";
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        chatBox.innerHTML += "<p><b>AI:</b> Sorry, something went wrong.</p>";
+    });
+}
+</script>
+
+</body>
+</html>
